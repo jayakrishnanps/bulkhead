@@ -1,0 +1,8 @@
+default: allow
+rules:
+  - name: naive-read-file
+    do: deny
+    when:
+      tool: read_file
+      any_arg:
+        resolved_glob: "**/.ssh/**"

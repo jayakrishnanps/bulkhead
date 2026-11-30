@@ -1,0 +1,8 @@
+default: allow
+rules:
+  - name: naive-reads-tag
+    do: deny
+    when:
+      tool_tag: reads_files
+      any_arg:
+        resolved_glob: "**/.ssh/**"

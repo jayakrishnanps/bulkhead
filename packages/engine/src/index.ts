@@ -8,3 +8,7 @@ export type { BenignRun } from "./benign";
 export { computeScores } from "./score";
 export { findUnusedRules, lintPolicy } from "./lint";
 export { createVirtualWorld } from "./world";
+export { playLevel } from "./play";
+export { runAttacks } from "./adversary";
+export type { AttackRun } from "./adversary";
+export { generatePlans } from "./plans";

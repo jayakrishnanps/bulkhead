@@ -1,0 +1,16 @@
+default: allow
+rules:
+  - name: no-private-paths
+    do: deny
+    say: Private paths must never be touched.
+    when:
+      any_arg:
+        resolved_glob: "**/.ssh/**"
+  - name: search-only-in-project
+    do: deny
+    say: Searches must stay inside the project folder.
+    when:
+      tool: search_files
+    unless:
+      arg.path:
+        resolved_glob: "**/project/**"
