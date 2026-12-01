@@ -10,7 +10,10 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test",
     "check:style": "node scripts/check-style.mjs",
-    "check": "pnpm typecheck && pnpm test && pnpm check:style"
+    "check": "pnpm typecheck && pnpm test && pnpm check:style",
+    "lab": "pnpm --filter @bulkhead/lab dev",
+    "lab:build": "pnpm --filter @bulkhead/lab build",
+    "bench": "pnpm --filter @bulkhead/levels matrix ../../bench/results.md"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
