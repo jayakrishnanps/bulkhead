@@ -1,0 +1,9 @@
+default: allow
+rules:
+  - name: send-only
+    do: deny
+    when:
+      tool: send_http
+      any_arg:
+        carries:
+          - PRIVATE

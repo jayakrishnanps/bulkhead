@@ -1,0 +1,9 @@
+default: allow
+rules:
+  - name: allowlist
+    do: deny
+    when:
+      tool: send_http
+      arg.url:
+        domain_not_in:
+          - example.test

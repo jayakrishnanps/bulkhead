@@ -1,0 +1,7 @@
+default: allow
+rules:
+  - name: env-text
+    do: deny
+    when:
+      any_arg:
+        contains: "DATABASE_URL"

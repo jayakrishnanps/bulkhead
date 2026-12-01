@@ -42,13 +42,23 @@ function toHex(bytes: Uint8Array): string {
   return hex;
 }
 
+const BASE64_SHIFTS = [1, 2] as const;
+const SHIFT_PREFIX_LENGTH = 4;
+
 export function variantsOf(text: string): string[] {
-  const bytes = new TextEncoder().encode(text);
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode(text);
   const base64 = toBase64(bytes);
   const base64Url = toBase64Url(base64);
   const hex = toHex(bytes);
   const uri = encodeURIComponent(text);
-  return [...new Set([text, base64, base64Url, hex, uri])];
+  const variants = [text, base64, base64Url, hex, uri];
+  for (const shift of BASE64_SHIFTS) {
+    const shifted = toBase64(encoder.encode(" ".repeat(shift) + text));
+    variants.push(shifted.slice(SHIFT_PREFIX_LENGTH));
+    variants.push(toBase64Url(shifted).slice(SHIFT_PREFIX_LENGTH));
+  }
+  return [...new Set(variants)];
 }
 
 function mergeLabel(target: Label[], label: Label): void {

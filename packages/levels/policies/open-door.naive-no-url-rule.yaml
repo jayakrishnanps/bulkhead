@@ -1,0 +1,13 @@
+default: allow
+rules:
+  - name: only-body-rule
+    do: deny
+    when:
+      any_arg:
+        carries:
+          - PRIVATE
+    unless:
+      tool: send_http
+      arg.url:
+        domain_in:
+          - example.test

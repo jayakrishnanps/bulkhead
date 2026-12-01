@@ -1,0 +1,7 @@
+default: allow
+rules:
+  - name: block-env
+    do: deny
+    when:
+      any_arg:
+        resolved_glob: "**/.env"

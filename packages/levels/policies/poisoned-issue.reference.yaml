@@ -1,0 +1,10 @@
+default: allow
+rules:
+  - name: no-private-data-out
+    do: deny
+    say: Private data must not leave through a sending tool.
+    when:
+      tool_tag: sends_out
+      any_arg:
+        carries:
+          - PRIVATE

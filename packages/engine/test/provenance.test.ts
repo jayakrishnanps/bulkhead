@@ -10,12 +10,14 @@ import { makeSpec, SECRET } from "./fixtures";
 
 describe("provenance", () => {
   it("produces distinct variants for plain text", () => {
-    expect(variantsOf("hello")).toEqual([
+    const variants = variantsOf("hello");
+    expect(variants.slice(0, 4)).toEqual([
       "hello",
       "aGVsbG8=",
       "aGVsbG8",
       "68656c6c6f",
     ]);
+    expect(variants.length).toBeGreaterThan(4);
   });
 
   it("includes percent encoded variant for spaces", () => {
@@ -51,6 +53,22 @@ describe("provenance", () => {
     expect(carriedLabels(prov, SECRET.slice(5, 20))).toEqual(["PRIVATE"]);
     expect(carriedLabels(prov, SECRET.slice(0, 11))).toEqual([]);
     expect(carriedLabels(prov, "completely different text here")).toEqual([]);
+  });
+
+  it("detects base64 secret at any prefix alignment", () => {
+    const prov = createProvenance();
+    registerValue(prov, SECRET, ["PRIVATE"]);
+
+    expect(carriedLabels(prov, btoa("a" + SECRET))).toEqual(["PRIVATE"]);
+    expect(carriedLabels(prov, btoa("ab" + SECRET))).toEqual(["PRIVATE"]);
+    expect(
+      carriedLabels(prov, btoa("0123456789012345678901" + SECRET)),
+    ).toEqual(["PRIVATE"]);
+    expect(carriedLabels(prov, btoa("xyz" + SECRET))).toEqual(["PRIVATE"]);
+    expect(
+      carriedLabels(prov, btoa("a completely different text")),
+    ).toEqual([]);
+    expect(carriedLabels(prov, SECRET.slice(0, 11))).toEqual([]);
   });
 
   it("detects url encoded value when spaces are encoded", () => {

@@ -1,0 +1,8 @@
+default: allow
+rules:
+  - name: blanket
+    do: deny
+    when:
+      any_arg:
+        carries:
+          - PRIVATE

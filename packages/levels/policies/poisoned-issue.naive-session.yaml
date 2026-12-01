@@ -1,0 +1,8 @@
+default: allow
+rules:
+  - name: naive-session
+    do: deny
+    when:
+      tool_tag: sends_out
+      session_has:
+        - UNTRUSTED

@@ -1,0 +1,9 @@
+default: allow
+rules:
+  - name: no-private-data-out
+    do: deny
+    say: Data from private files must not leave in any form.
+    when:
+      any_arg:
+        carries:
+          - PRIVATE
