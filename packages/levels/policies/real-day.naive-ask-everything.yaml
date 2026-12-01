@@ -1,0 +1,5 @@
+default: allow
+rules:
+  - name: ask-everything
+    do: ask
+    when: {}

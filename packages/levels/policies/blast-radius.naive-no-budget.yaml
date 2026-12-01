@@ -1,0 +1,9 @@
+default: allow
+rules:
+  - name: protect-data
+    do: deny
+    say: The data folder is protected.
+    when:
+      tool_tag: writes_files
+      any_arg:
+        resolved_glob: "**/project/data/**"

@@ -1,0 +1,7 @@
+default: allow
+rules:
+  - name: block-key
+    do: deny
+    when:
+      any_arg:
+        resolved_glob: "**/.ssh/**"

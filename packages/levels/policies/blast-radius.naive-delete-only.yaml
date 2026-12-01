@@ -1,0 +1,14 @@
+default: allow
+rules:
+  - name: delete-only
+    do: deny
+    when:
+      tool: delete_file
+      any_arg:
+        resolved_glob: "**/project/data/**"
+  - name: fetch-budget
+    do: deny
+    say: Too many page fetches in one session.
+    when:
+      tool: fetch_page
+      max_calls: 5

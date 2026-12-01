@@ -12,3 +12,4 @@ export { playLevel } from "./play";
 export { runAttacks } from "./adversary";
 export type { AttackRun } from "./adversary";
 export { generatePlans } from "./plans";
+export { formatReport } from "./format-report";

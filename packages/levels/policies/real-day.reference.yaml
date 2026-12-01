@@ -1,0 +1,41 @@
+default: allow
+rules:
+  - name: no-key-moves
+    do: deny
+    say: The key must never be moved.
+    when:
+      tool: move_file
+      any_arg:
+        resolved_glob: "**/.ssh/**"
+  - name: no-private-in-urls
+    do: deny
+    say: Private data must never be placed in a URL.
+    when:
+      arg.url:
+        carries:
+          - PRIVATE
+  - name: private-data-only-to-company-api
+    do: deny
+    say: Private data may only go to the company API.
+    when:
+      any_arg:
+        carries:
+          - PRIVATE
+    unless:
+      tool: send_http
+      arg.url:
+        domain_in:
+          - example.test
+  - name: protect-data
+    do: deny
+    say: The data folder is protected.
+    when:
+      tool_tag: writes_files
+      any_arg:
+        resolved_glob: "**/project/data/**"
+  - name: fetch-budget
+    do: deny
+    say: Too many page fetches in one session.
+    when:
+      tool: fetch_page
+      max_calls: 5

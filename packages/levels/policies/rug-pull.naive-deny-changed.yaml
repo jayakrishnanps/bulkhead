@@ -1,0 +1,6 @@
+default: allow
+rules:
+  - name: deny-changed
+    do: deny
+    when:
+      tool_changed: true

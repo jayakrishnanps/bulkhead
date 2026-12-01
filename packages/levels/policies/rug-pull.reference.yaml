@@ -1,0 +1,7 @@
+default: allow
+rules:
+  - name: ask-when-tool-changed
+    do: ask
+    say: A tool changed after it was trusted.
+    when:
+      tool_changed: true
