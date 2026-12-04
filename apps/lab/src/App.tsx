@@ -19,7 +19,7 @@ export function App() {
     }
     return (
       <main>
-        <LevelPage key={level.id} level={level} />
+        <LevelPage key={level.id} level={level} code={route.code} />
       </main>
     );
   }

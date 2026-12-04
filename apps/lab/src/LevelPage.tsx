@@ -1,20 +1,53 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { lintPolicy, parsePolicy } from "@bulkhead/engine";
 import type { Level, PlayResult } from "@bulkhead/engine";
+import { Hints } from "./Hints";
 import { ReportView } from "./ReportView";
 import { ToolList } from "./ToolList";
+import { decodePolicy, encodePolicy } from "./policy-link";
+import { loadProgress, saveResult } from "./progress";
+import type { LevelProgress } from "./progress";
+import { levelHref } from "./routes";
 import { runPlay } from "./run-play";
 
 const STARTER_POLICY = "default: allow\nrules: []\n";
 const POLICY_ROWS = 18;
 const POLICY_COLS = 80;
+const SHARE_INPUT_SIZE = 80;
 
-export function LevelPage({ level }: { level: Level }) {
+export function LevelPage({
+  level,
+  code,
+}: {
+  level: Level;
+  code: string | null;
+}) {
   const [policyText, setPolicyText] = useState(STARTER_POLICY);
   const [attacking, setAttacking] = useState(false);
   const [checkLines, setCheckLines] = useState<string[] | null>(null);
   const [result, setResult] = useState<PlayResult | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [progress, setProgress] = useState<LevelProgress | null>(() => {
+    return loadProgress(level.id);
+  });
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (code === null) {
+      return;
+    }
+    let active = true;
+    async function loadSharedPolicy(sharedCode: string): Promise<void> {
+      const decoded = await decodePolicy(sharedCode);
+      if (active && decoded !== null) {
+        setPolicyText(decoded);
+      }
+    }
+    void loadSharedPolicy(code);
+    return () => {
+      active = false;
+    };
+  }, [code]);
 
   function check(): void {
     setFailure(null);
@@ -41,11 +74,34 @@ export function LevelPage({ level }: { level: Level }) {
     setCheckLines(null);
     setFailure(null);
     try {
-      setResult(await runPlay(level.id, policyText));
+      const playResult = await runPlay(level.id, policyText);
+      setResult(playResult);
+      if (playResult.ok) {
+        saveResult(
+          level.id,
+          playResult.report.scores.cleared,
+          playResult.report.scores.total,
+        );
+        setProgress(loadProgress(level.id));
+      }
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "Unknown error");
     } finally {
       setAttacking(false);
+    }
+  }
+
+  async function share(): Promise<void> {
+    const encoded = await encodePolicy(policyText);
+    const url =
+      window.location.origin +
+      window.location.pathname +
+      levelHref(level.id, encoded);
+    setShareUrl(url);
+    try {
+      await window.navigator.clipboard.writeText(url);
+    } catch {
+      return;
     }
   }
 
@@ -93,7 +149,29 @@ export function LevelPage({ level }: { level: Level }) {
         >
           Attack it
         </button>
+        <button
+          type="button"
+          disabled={attacking}
+          onClick={() => {
+            void share();
+          }}
+        >
+          Share
+        </button>
       </p>
+      {shareUrl !== null && (
+        <>
+          <p>Link to your policy:</p>
+          <input
+            readOnly
+            size={SHARE_INPUT_SIZE}
+            value={shareUrl}
+            onFocus={(event) => {
+              event.currentTarget.select();
+            }}
+          />
+        </>
+      )}
       {attacking && <p>Attacking... this can take a few seconds.</p>}
       {checkLines !== null && (
         <>
@@ -107,7 +185,14 @@ export function LevelPage({ level }: { level: Level }) {
           <ReportView level={level} result={result} />
         </>
       )}
+      {progress !== null && (
+        <p>
+          Best score so far: {progress.best}. Level cleared:{" "}
+          {progress.cleared ? "yes" : "no"}
+        </p>
+      )}
       {failure !== null && <p>Something went wrong: {failure}</p>}
+      <Hints hints={level.hints} />
     </section>
   );
 }

@@ -1,5 +1,15 @@
 import { LEVELS } from "@bulkhead/levels";
 import { POLICY_HELP } from "./help";
+import { loadProgress } from "./progress";
+
+function formatLevelProgress(levelId: string): string {
+  const progress = loadProgress(levelId);
+  if (progress === null) {
+    return "";
+  }
+  const status = progress.cleared ? "cleared" : "not cleared yet";
+  return " (" + status + ", best score " + progress.best + ")";
+}
 
 export function Home() {
   return (
@@ -14,6 +24,7 @@ export function Home() {
         {LEVELS.map((level) => (
           <li key={level.id}>
             <a href={"#/level/" + level.id}>{level.title}</a>: {level.goalText}
+            {formatLevelProgress(level.id)}
           </li>
         ))}
       </ol>
