@@ -1,11 +1,16 @@
 const LEVEL_PREFIX = "/level/";
+const RESULTS_PATH = "/results";
 
 export type Route =
   | { page: "home" }
+  | { page: "results" }
   | { page: "level"; id: string; code: string | null };
 
 export function parseRoute(hash: string): Route {
   const path = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (path === RESULTS_PATH) {
+    return { page: "results" };
+  }
   if (!path.startsWith(LEVEL_PREFIX)) {
     return { page: "home" };
   }

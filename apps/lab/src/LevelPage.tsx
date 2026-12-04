@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { lintPolicy, parsePolicy } from "@bulkhead/engine";
 import type { Level, PlayResult } from "@bulkhead/engine";
+import { LEVELS } from "@bulkhead/levels";
 import { Hints } from "./Hints";
 import { ReportView } from "./ReportView";
 import { ToolList } from "./ToolList";
@@ -14,6 +15,18 @@ const STARTER_POLICY = "default: allow\nrules: []\n";
 const POLICY_ROWS = 18;
 const POLICY_COLS = 80;
 const SHARE_INPUT_SIZE = 80;
+
+function ClearedNotice({ currentOrder }: { currentOrder: number }) {
+  const next = LEVELS.find((entry) => entry.order === currentOrder + 1);
+  if (next === undefined) {
+    return <p>Level cleared. That was the last level.</p>;
+  }
+  return (
+    <p>
+      Level cleared. <a href={levelHref(next.id)}>Next level: {next.title}</a>
+    </p>
+  );
+}
 
 export function LevelPage({
   level,
@@ -184,6 +197,9 @@ export function LevelPage({
           <h2>Report</h2>
           <ReportView level={level} result={result} />
         </>
+      )}
+      {result !== null && result.ok && result.report.scores.cleared && (
+        <ClearedNotice currentOrder={level.order} />
       )}
       {progress !== null && (
         <p>

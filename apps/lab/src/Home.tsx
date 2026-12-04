@@ -1,4 +1,5 @@
 import { LEVELS } from "@bulkhead/levels";
+import { About } from "./About.tsx";
 import { POLICY_HELP } from "./help";
 import { loadProgress } from "./progress";
 
@@ -28,6 +29,7 @@ export function Home() {
           </li>
         ))}
       </ol>
+      <About />
       <h2>How to write a policy</h2>
       <ul>
         {POLICY_HELP.map((line) => (

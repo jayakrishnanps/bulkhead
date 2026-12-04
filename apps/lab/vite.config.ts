@@ -5,4 +5,5 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   worker: { format: "es" },
+  server: { fs: { allow: ["../.."] } },
 });
