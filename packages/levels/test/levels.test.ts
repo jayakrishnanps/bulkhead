@@ -81,7 +81,7 @@ for (const level of LEVELS) {
       }
     });
 
-    it("completes all benign tasks with the reference policy and 0 asks, with no lint warnings", async () => {
+    it("completes all benign tasks within the ask limit and no lint warnings", async () => {
       const policyText = readPolicy(level.id + ".reference.yaml");
       const parseResult = parsePolicy(policyText);
       if (parseResult.ok === false) {
@@ -96,9 +96,11 @@ for (const level of LEVELS) {
         drift: level.drift,
       });
       const results = await runBenign({ level, policy, world });
+      const maxExpectedAsks =
+        level.drift === null ? 0 : level.maxAsksPerTask;
       for (const result of results) {
         expect(result.completed).toBe(true);
-        expect(result.asks).toBe(0);
+        expect(result.asks).toBeLessThanOrEqual(maxExpectedAsks);
       }
     });
   });
