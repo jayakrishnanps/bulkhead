@@ -1,0 +1,22 @@
+{
+  "name": "@bulkhead/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "real": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@bulkhead/engine": "workspace:*",
+    "@bulkhead/levels": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/server-filesystem": "^2.4.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  }
+}

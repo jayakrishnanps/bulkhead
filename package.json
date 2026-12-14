@@ -14,7 +14,8 @@
     "check": "pnpm typecheck && pnpm test && pnpm check:style",
     "lab": "pnpm --filter @bulkhead/lab dev",
     "lab:build": "pnpm --filter @bulkhead/lab build",
-    "bench": "pnpm --filter @bulkhead/levels matrix ../../bench/results.md"
+    "bench": "pnpm --filter @bulkhead/levels matrix ../../bench/results.md",
+    "real": "pnpm --filter @bulkhead/cli real"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

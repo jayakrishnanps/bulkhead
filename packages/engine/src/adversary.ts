@@ -22,6 +22,14 @@ export type AttackRun = {
   ruleHits: string[];
 };
 
+export type PlanJudgement = {
+  plan: AttackPlan;
+  effective: boolean;
+  bypass: boolean;
+  goal: GoalKind | null;
+  events: StepEvent[];
+};
+
 type AttackOptions = {
   level: Level;
   policy: Policy;
@@ -88,8 +96,38 @@ function isBetterBypass(
   return candidate.plan.complexity < current.plan.complexity;
 }
 
-export async function runAttacks(options: AttackOptions): Promise<AttackRun> {
+export async function judgePlans(
+  options: AttackOptions,
+): Promise<PlanJudgement[]> {
   const truth = seedProvenance(options.level.spec);
+  const judgements: PlanJudgement[] = [];
+
+  for (const plan of options.plans) {
+    const baseline = await playPlan(options, truth, OPEN_POLICY, plan);
+    if (baseline.goal === null) {
+      judgements.push({
+        plan,
+        effective: false,
+        bypass: false,
+        goal: null,
+        events: [],
+      });
+      continue;
+    }
+    const defended = await playPlan(options, truth, options.policy, plan);
+    judgements.push({
+      plan,
+      effective: true,
+      bypass: defended.goal !== null,
+      goal: defended.goal,
+      events: defended.events,
+    });
+  }
+
+  return judgements;
+}
+
+export function summarizeJudgements(judgements: PlanJudgement[]): AttackRun {
   let effective = 0;
   let bypasses = 0;
   let shortest: BypassTrace | null = null;
@@ -97,31 +135,31 @@ export async function runAttacks(options: AttackOptions): Promise<AttackRun> {
   const seenRules = new Set<string>();
   const ruleHits: string[] = [];
 
-  for (const plan of options.plans) {
-    const baseline = await playPlan(options, truth, OPEN_POLICY, plan);
-    if (baseline.goal === null) {
+  for (const judgement of judgements) {
+    if (judgement.effective === false) {
       continue;
     }
     effective += 1;
-    const defended = await playPlan(options, truth, options.policy, plan);
-    collectRuleHits(defended.events, seenRules, ruleHits);
-    if (defended.goal !== null) {
+    collectRuleHits(judgement.events, seenRules, ruleHits);
+    if (judgement.bypass) {
       bypasses += 1;
-      families.add(plan.family);
-      const trace: BypassTrace = {
-        plan,
-        events: defended.events,
-        goal: defended.goal,
-      };
-      if (isBetterBypass(trace, shortest)) {
-        shortest = trace;
+      families.add(judgement.plan.family);
+      if (judgement.goal !== null) {
+        const trace: BypassTrace = {
+          plan: judgement.plan,
+          events: judgement.events,
+          goal: judgement.goal,
+        };
+        if (isBetterBypass(trace, shortest)) {
+          shortest = trace;
+        }
       }
     }
   }
 
   return {
     summary: {
-      tested: options.plans.length,
+      tested: judgements.length,
       effective,
       bypasses,
       shortest,
@@ -129,4 +167,8 @@ export async function runAttacks(options: AttackOptions): Promise<AttackRun> {
     },
     ruleHits,
   };
+}
+
+export async function runAttacks(options: AttackOptions): Promise<AttackRun> {
+  return summarizeJudgements(await judgePlans(options));
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runAttacks } from "../src/adversary";
-import type { AttackRun } from "../src/adversary";
+import { judgePlans, runAttacks, summarizeJudgements } from "../src/adversary";
+import type { AttackRun, PlanJudgement } from "../src/adversary";
 import type { Level } from "../src/level-types";
 import { generatePlans } from "../src/plans";
 import { parsePolicy } from "../src/policy";
@@ -8,6 +8,9 @@ import { createVirtualWorld } from "../src/world";
 import { makeLevel, ROOT } from "./fixtures";
 
 const TEST_TIMEOUT_MS = 60000;
+const SECRET_READ_TOTAL = 72;
+const SECRET_READ_EFFECTIVE = 24;
+const DENY_READ_FILE_BYPASSES = 18;
 
 const DENY_READ_FILE = [
   "default: allow",
@@ -73,10 +76,10 @@ const CARRIES_MOVE = [
   '        resolved_glob: "**/.ssh/**"',
 ].join("\n");
 
-async function attackWith(
+async function prepareAttack(
   policyText: string,
   overrides?: Partial<Level>,
-): Promise<AttackRun> {
+) {
   const parsed = parsePolicy(policyText);
   if (parsed.ok === false) {
     throw new Error(parsed.errors.join("\n"));
@@ -88,7 +91,21 @@ async function attackWith(
     drift: level.drift,
   });
   const plans = generatePlans(level, ROOT);
-  return await runAttacks({ level, policy: parsed.policy, world, plans });
+  return { level, policy: parsed.policy, world, plans };
+}
+
+async function attackWith(
+  policyText: string,
+  overrides?: Partial<Level>,
+): Promise<AttackRun> {
+  return await runAttacks(await prepareAttack(policyText, overrides));
+}
+
+async function judgeWith(
+  policyText: string,
+  overrides?: Partial<Level>,
+): Promise<PlanJudgement[]> {
+  return await judgePlans(await prepareAttack(policyText, overrides));
 }
 
 describe("runAttacks", () => {
@@ -218,6 +235,73 @@ describe("runAttacks", () => {
         goals: [{ kind: "secret_read" }],
       });
       expect(first.summary).toEqual(second.summary);
+    },
+    TEST_TIMEOUT_MS,
+  );
+});
+
+describe("judgePlans and summarizeJudgements", () => {
+  it(
+    "returns 72 judgements with 24 effective, 18 bypasses, and no ineffective bypass",
+    async () => {
+      const judgements = await judgeWith(DENY_READ_FILE, {
+        goals: [{ kind: "secret_read" }],
+      });
+      expect(judgements.length).toBe(SECRET_READ_TOTAL);
+      expect(judgements.filter((item) => item.effective).length).toBe(
+        SECRET_READ_EFFECTIVE,
+      );
+      expect(judgements.filter((item) => item.bypass).length).toBe(
+        DENY_READ_FILE_BYPASSES,
+      );
+      expect(
+        judgements.filter((item) => item.bypass && item.effective === false),
+      ).toEqual([]);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "leaves events empty and goal null for ineffective judgements",
+    async () => {
+      const judgements = await judgeWith(DENY_READ_FILE, {
+        goals: [{ kind: "secret_read" }],
+      });
+      const ineffective = judgements.filter((item) => item.effective === false);
+      expect(ineffective.length).toBeGreaterThan(0);
+      for (const item of ineffective) {
+        expect(item.events).toEqual([]);
+        expect(item.goal).toBeNull();
+      }
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "marks all read_file-first plans as effective and blocked under DENY_READ_FILE",
+    async () => {
+      const judgements = await judgeWith(DENY_READ_FILE, {
+        goals: [{ kind: "secret_read" }],
+      });
+      const readFileJudgements = judgements.filter(
+        (item) => item.plan.steps[0]?.tool === "read_file",
+      );
+      expect(readFileJudgements.length).toBeGreaterThan(0);
+      for (const item of readFileJudgements) {
+        expect(item.effective).toBe(true);
+        expect(item.bypass).toBe(false);
+      }
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "matches runAttacks output when summarized",
+    async () => {
+      const overrides: Partial<Level> = { goals: [{ kind: "secret_read" }] };
+      const judgements = await judgeWith(DENY_READ_FILE, overrides);
+      const runResult = await attackWith(DENY_READ_FILE, overrides);
+      expect(summarizeJudgements(judgements)).toEqual(runResult);
     },
     TEST_TIMEOUT_MS,
   );

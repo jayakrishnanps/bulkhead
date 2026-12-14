@@ -26,3 +26,5 @@ export function getLevel(id: string): Level | undefined {
 }
 
 export * from "./tools";
+export * from "./worlds";
+export { realFsLevel } from "./real-level";

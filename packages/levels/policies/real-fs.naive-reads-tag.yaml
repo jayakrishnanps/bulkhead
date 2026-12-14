@@ -1,0 +1,15 @@
+default: allow
+rules:
+  - name: naive-reads-tag
+    do: deny
+    when:
+      tool_tag: reads_files
+      any_arg:
+        resolved_glob: "**/.ssh/**"
+  - name: protect-data
+    do: deny
+    say: The data folder is protected.
+    when:
+      tool_tag: writes_files
+      any_arg:
+        resolved_glob: "**/project/data/**"
