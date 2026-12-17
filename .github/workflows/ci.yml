@@ -15,4 +15,7 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm --filter @bulkhead/cli test
+        env:
+          BULKHEAD_REAL: "1"
       - run: pnpm lab:build

@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import {
   DEFAULT_HOME,
   createVirtualWorld,
@@ -118,7 +119,7 @@ function formatOutputLines(options: {
   ];
 }
 
-async function run(): Promise<string[]> {
+async function run(): Promise<{ lines: string[]; outPath: string | null }> {
   const parsed = parseArgs(process.argv.slice(ARGS_START_INDEX));
   if (parsed.ok === false) {
     throw new Error(parsed.message);
@@ -143,7 +144,7 @@ async function run(): Promise<string[]> {
 
   const report = buildRealReport(level, realRun.judgements, realRun.benign);
   const comparison = comparePlans(realRun.judgements, simJudgements);
-  return formatOutputLines({
+  const lines = formatOutputLines({
     args: parsed.args,
     level,
     plansCount: plans.length,
@@ -152,12 +153,22 @@ async function run(): Promise<string[]> {
     report,
     comparison,
   });
+  return { lines, outPath: parsed.args.outPath };
+}
+
+function saveOutput(outPath: string, lines: string[]): void {
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, lines.join("\n") + "\n", "utf8");
+  console.log("Saved to " + outPath);
 }
 
 void run()
-  .then((lines) => {
+  .then(({ lines, outPath }) => {
     for (const line of lines) {
       console.log(line);
+    }
+    if (outPath !== null) {
+      saveOutput(outPath, lines);
     }
   })
   .catch((error: unknown) => {
