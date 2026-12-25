@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "real": "tsx src/main.ts"
+    "real": "tsx src/main.ts",
+    "guard": "tsx src/guard-main.ts"
   },
   "dependencies": {
     "@bulkhead/engine": "workspace:*",

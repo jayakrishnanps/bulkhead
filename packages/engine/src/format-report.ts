@@ -28,7 +28,8 @@ function formatAttacks(attack: AttackSummary): string {
     ", effective " +
     attack.effective +
     ", bypasses " +
-    attack.bypasses
+    attack.bypasses +
+    (attack.effective === 0 ? " (no effective attacks to grade)" : "")
   );
 }
 

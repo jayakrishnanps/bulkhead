@@ -160,6 +160,7 @@ async function runSingleStep(
     ruleNames: decision.ruleNames,
     reason: decision.reason,
     executed: true,
+    succeeded: result.ok,
     carried,
     resultLabels: result.labels,
   });

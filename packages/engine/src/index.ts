@@ -3,6 +3,8 @@ export type * from "./types";
 export type * from "./world-types";
 export type * from "./level-types";
 export { parsePolicy } from "./policy";
+export { decidePolicy } from "./decide";
+export { stableStringify } from "./stable-json";
 export { runBenign, runBenignDetailed } from "./benign";
 export type { BenignRun } from "./benign";
 export { computeScores } from "./score";

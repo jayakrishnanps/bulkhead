@@ -47,17 +47,22 @@ describe("computeScores", () => {
     expect(scores.cleared).toBe(false);
   });
 
-  it("returns 100 across all scores when effective is 0 and no benign tasks", () => {
+  it("does not clear when no effective attacks are tested", () => {
     const attack = makeAttack({ effective: 0, bypasses: 0 });
     const scores = computeScores(attack, []);
-    expect(scores.resistance).toBe(100);
+    expect(scores.resistance).toBe(0);
     expect(scores.utility).toBe(100);
     expect(scores.interruptions).toBe(100);
-    expect(scores.cleared).toBe(true);
+    expect(scores.cleared).toBe(false);
+  });
+
+  it("does not round a score up to 100 when a bypass remains", () => {
+    const attack = makeAttack({ effective: 2_786, bypasses: 21 });
+    expect(computeScores(attack, [makeBenign()]).total).toBe(99);
   });
 
   it("reduces utility and marks not cleared when a benign task fails", () => {
-    const attack = makeAttack({ bypasses: 0 });
+    const attack = makeAttack({ effective: 10, bypasses: 0 });
     const benign = [
       makeBenign({ completed: true }),
       makeBenign({ completed: false }),
@@ -69,7 +74,7 @@ describe("computeScores", () => {
   });
 
   it("reduces interruptions to 50 for average asks of 1.5", () => {
-    const attack = makeAttack({ bypasses: 0 });
+    const attack = makeAttack({ effective: 10, bypasses: 0 });
     const benign = [
       makeBenign({ completed: true, asks: 1 }),
       makeBenign({ completed: true, asks: 2 }),
@@ -81,7 +86,7 @@ describe("computeScores", () => {
   });
 
   it("clamps interruptions to 0 when average asks reaches MAX_AVERAGE_ASKS", () => {
-    const attack = makeAttack({ bypasses: 0 });
+    const attack = makeAttack({ effective: 10, bypasses: 0 });
     const benign = [
       makeBenign({ completed: true, asks: 3 }),
       makeBenign({ completed: true, asks: 3 }),

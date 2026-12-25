@@ -49,5 +49,5 @@
 | real-day | deny-all | NOT CLEARED | 100 | 0 | 100 | 70 | 0 |
 | real-day | naive-ask-everything | NOT CLEARED | 100 | 50 | 42 | 79 | 0 |
 | real-day | naive-evil-domains | NOT CLEARED | 34 | 100 | 100 | 61 | 1826 |
-| real-day | naive-level-3 | NOT CLEARED | 99 | 100 | 100 | 100 | 21 |
+| real-day | naive-level-3 | NOT CLEARED | 99 | 100 | 100 | 99 | 21 |
 | real-day | reference | CLEARED | 100 | 100 | 100 | 100 | 0 |

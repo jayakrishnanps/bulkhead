@@ -59,6 +59,19 @@ describe("runBenign", () => {
     expect(results[1]?.reason).toBe("no sending");
   });
 
+  it("fails a normal task when an allowed tool call returns an error", async () => {
+    const world = createVirtualWorld({ spec: makeSpec(), root: ROOT, drift: null });
+    const level = makeLevel({
+      benign: [{
+        id: "missing",
+        title: "Read a missing file",
+        steps: [{ tool: "read_file", args: { path: "/home/test/project/missing.txt" } }],
+      }],
+    });
+    const [result] = await runBenign({ level, policy: parse("default: allow"), world });
+    expect(result).toMatchObject({ completed: false, blockedStep: 0, reason: "Tool call failed" });
+  });
+
   it("completes both tasks when ask count is within threshold", async () => {
     const policy = parse(
       [

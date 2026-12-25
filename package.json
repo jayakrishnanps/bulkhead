@@ -15,7 +15,8 @@
     "lab": "pnpm --filter @bulkhead/lab dev",
     "lab:build": "pnpm --filter @bulkhead/lab build",
     "bench": "pnpm --filter @bulkhead/levels matrix ../../bench/results.md",
-    "real": "pnpm --filter @bulkhead/cli real"
+    "real": "pnpm --filter @bulkhead/cli real",
+    "guard": "pnpm --silent --filter @bulkhead/cli guard"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

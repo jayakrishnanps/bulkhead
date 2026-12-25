@@ -15,13 +15,13 @@ function evaluateTaskRun(
   run: RunResult,
   maxAsks: number,
 ): BenignResult {
-  const blocked = run.events.find((event) => event.executed === false);
+  const blocked = run.events.find((event) => event.executed === false || event.succeeded === false);
   const tooManyAsks = run.asks > maxAsks;
   const completed = blocked === undefined && tooManyAsks === false;
   const blockedStep = blocked !== undefined ? blocked.index : null;
   let reason: string | null = null;
   if (blocked !== undefined) {
-    reason = blocked.reason;
+    reason = blocked.executed ? "Tool call failed" : blocked.reason;
   } else if (tooManyAsks) {
     reason = "Too many questions (" + run.asks + ")";
   }

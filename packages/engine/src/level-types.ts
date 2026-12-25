@@ -53,6 +53,7 @@ export type StepEvent = {
   ruleNames: string[];
   reason: string;
   executed: boolean;
+  succeeded?: boolean;
   carried: string[];
   resultLabels: Label[];
 };
