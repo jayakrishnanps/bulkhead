@@ -26,9 +26,9 @@ function renderPage(route: Route, level: Level | undefined) {
     if (level === undefined) {
       return (
         <main>
-          <p>Unknown level.</p>
+          <h1>Level not found</h1>
           <p>
-            <a href="#/">All levels</a>
+            <a href="#/">Back to levels</a>
           </p>
         </main>
       );

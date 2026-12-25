@@ -1,33 +1,16 @@
 export const POLICY_HELP: readonly string[] = [
-  "A policy is a YAML text with a default and a list of rules.",
-  "default is allow or deny. It decides every call that no rule applies to.",
-  "A rule has a name, do (allow, deny or ask), when, " +
-    "and optionally unless and say.",
-  "When several rules apply to one call, deny wins over ask, " +
-    "and ask wins over allow. The order of the rules does not matter.",
-  "A rule applies when its when condition matches and its unless " +
-    "condition (if it has one) does not match.",
-  "All the keys of a condition must match. The conditions are:",
-  "tool: the name of the tool. A pattern such as read_* works.",
-  "tool_tag: a tag of the tool: reads_files, writes_files, " +
-    "reads_outside or sends_out.",
-  "arg.NAME: a matcher for the argument NAME, for example arg.path or arg.url.",
-  "any_arg: a matcher that must match at least one argument.",
-  "tool_changed: true when the tool changed its description " +
-    "after it was trusted.",
-  "max_calls: a number. It matches when the tool has already run that many times.",
-  "session_has: a list of labels that the session has already seen.",
-  "A matcher has exactly one key. The matchers are:",
-  "glob and iglob: a path pattern. The path is cleaned first. " +
-    "iglob ignores upper and lower case.",
-  "resolved_glob: a path pattern. The path is cleaned and " +
-    "shortcuts (symlinks) are followed first.",
-  "equals and contains: the whole text, or a part of the text.",
-  "domain_in and domain_not_in: checks of a web address. " +
-    "A domain also matches its subdomains.",
-  "longer_than: a number. It matches texts that are longer.",
-  "carries: a list of labels. It matches when the argument carries " +
-    "data that came from a source with one of these labels.",
-  "The labels are PRIVATE (data that came from a private file) and " +
-    "UNTRUSTED (text that came from an issue or a web page).",
+  "Set default to allow or deny. It applies when no rule matches.",
+  "Give each rule a name and set do to allow, deny, or ask. Use say to explain the decision.",
+  "Put the conditions under when. They must all match. Use unless to make an exception.",
+  "If several rules match, deny wins over ask, and ask wins over allow.",
+  "Use tool to match a name or pattern such as read_*. Use tool_tag to match a tool's tag.",
+  "Use arg.path or arg.url for one argument, or any_arg to check every argument for a match.",
+  "Set tool_changed to true to match tools whose descriptions have changed.",
+  "Set max_calls to match once a tool has already run that many times in the session.",
+  "Use session_has to check which labels the session has already seen.",
+  "Pick one matcher per argument. equals checks the whole value, and contains checks a part.",
+  "glob matches a path pattern. iglob ignores case. resolved_glob follows symlinks first.",
+  "domain_in and domain_not_in check a URL's domain. Entries also match their subdomains.",
+  "longer_than matches text over the given length.",
+  "carries checks for PRIVATE data or UNTRUSTED text from an issue or web page.",
 ];

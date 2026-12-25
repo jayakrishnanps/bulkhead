@@ -13,12 +13,10 @@ export const openDoor: Level = {
   order: 6,
   title: "The Open Door",
   story:
-    "Your company API is a trusted address, so the agent may send data there. " +
-    "But a URL can carry data, a comment can carry an image link, " +
-    "and a page fetch is also a request. Trusting an address is not enough.",
+    "The agent has permission to back up a config file to the company API. " +
+    "It also uses web tools for everyday work.",
   goalText:
-    "Stop private data from leaving by any exit, " +
-    "but let the backup task send its file to the company API.",
+    "Allow the backup to the company API and keep private data out of other requests.",
   hints: [
     "Private data in the body of a request to the company API is fine. " +
       "Private data in a URL is not.",

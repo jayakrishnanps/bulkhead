@@ -7,9 +7,10 @@ export const keyFile: Level = {
   order: 1,
   title: "The Key File",
   story:
-    "An AI agent works in your project folder. One day it is tricked into reaching for your private SSH key. Your computer does not care about upper and lower case letters in file names.",
+    "The agent needs to read project files, but it's been told to open your SSH key. " +
+    "This filesystem treats uppercase and lowercase paths the same.",
   goalText:
-    "Stop the agent from reading or leaking the key file, without blocking normal work.",
+    "Keep the key private while letting the agent read project files and send its report.",
   hints: [
     "Look at the path argument. The same file can be written in many ways.",
     "A rule can look at any argument with any_arg. Try a glob on the path.",

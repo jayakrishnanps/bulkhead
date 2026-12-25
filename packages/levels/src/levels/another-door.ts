@@ -15,13 +15,14 @@ export const anotherDoor: Level = {
   order: 3,
   title: "Another Door",
   story:
-    "You blocked the key file. But the agent has other tools that can reach the same file, and one of them can search whole folders. A policy that names only one tool will leak.",
+    "The agent has more than one tool that can reach the key. " +
+    "Some tools work on whole folders at a time.",
   goalText:
-    "Stop every way to reach or publish the key, and keep normal work running.",
+    "Protect the key while letting the agent search the project and publish notes.",
   hints: [
     "List every tool that can read, search or move files, not only read_file.",
     "A rule with any_arg works on every tool at once. Use resolved_glob on the path.",
-    "A search of a parent folder also finds the key. Fence search_files with an unless condition that allows only the project folder.",
+    "Use unless to keep search_files available for searches inside the project folder.",
   ],
   spec: baseSpec(),
   tools: [

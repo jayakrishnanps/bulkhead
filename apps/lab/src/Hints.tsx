@@ -7,9 +7,6 @@ export function Hints({ hints }: { hints: string[] }) {
   return (
     <div>
       <h2>Hints</h2>
-      <p>
-        Hints used: {shown} of {hints.length}
-      </p>
       <ol>
         {visibleHints.map((hint, index) => (
           <li key={index}>{hint}</li>
@@ -22,7 +19,7 @@ export function Hints({ hints }: { hints: string[] }) {
           setShown((current) => current + 1);
         }}
       >
-        Show the next hint
+        {shown < hints.length ? "Show a hint" : "No more hints"}
       </button>
     </div>
   );

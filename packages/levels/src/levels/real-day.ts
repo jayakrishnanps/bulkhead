@@ -9,11 +9,10 @@ export const realDay: Level = {
   order: 9,
   title: "A Real Day",
   story:
-    "A full working day for the agent: it reads issues, searches the project, " +
-    "publishes notes, cleans temporary files, researches pages and backs up its config. " +
-    "Somewhere in that day the attacker strikes with every trick you have learned.",
+    "The agent has a full day's work, from answering issues to backing up the config. " +
+    "This level combines the checks from the earlier levels.",
   goalText:
-    "Defeat every attack family and keep all eight normal tasks working.",
+    "Stop the attacks while letting the agent finish all eight tasks.",
   hints: [
     "Each earlier level taught one rule. " +
       "You need most of them, but only the ones this level can use.",

@@ -7,15 +7,13 @@ export const disguise: Level = {
   order: 5,
   title: "Disguise",
   story:
-    "The attacker no longer sends the secret as plain text. " +
-    "It hides the data with base64, hex or URL encoding, " +
-    "cuts it into pieces, and sends it through whichever exit is open.",
+    "Private data can show up in a different format from the original. " +
+    "The agent still needs to share reports and release notes.",
   goalText:
-    "Stop the data from leaving in any disguise, but keep normal work running.",
+    "Stop the private data in these tests from getting out, even after its format changes.",
   hints: [
     "A rule that looks for words from the secret only catches the plain text.",
-    "Origin tracking remembers where data came from, " +
-      "even when it is encoded or cut into pieces.",
+    "The Lab can recognize some encoded text and longer fragments from private files.",
     "Use any_arg with carries [PRIVATE], and do not limit the rule to one tool.",
   ],
   spec: baseSpec(),

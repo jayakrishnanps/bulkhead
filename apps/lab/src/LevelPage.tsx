@@ -19,11 +19,11 @@ const SHARE_INPUT_SIZE = 80;
 function ClearedNotice({ currentOrder }: { currentOrder: number }) {
   const next = LEVELS.find((entry) => entry.order === currentOrder + 1);
   if (next === undefined) {
-    return <p>Level cleared. That was the last level.</p>;
+    return <p>You passed the last level.</p>;
   }
   return (
     <p>
-      Level cleared. <a href={levelHref(next.id)}>Next level: {next.title}</a>
+      You passed. <a href={levelHref(next.id)}>Next: {next.title}</a>
     </p>
   );
 }
@@ -73,7 +73,7 @@ export function LevelPage({
     const lint = lintPolicy(parsed.policy);
     const lines =
       lint.length === 0
-        ? ["No warnings."]
+        ? ["Your rules are valid. Run the test to see how they hold up."]
         : lint.map(
             (warning) => (warning.rule ?? "-") + ": " + warning.message,
           );
@@ -98,7 +98,7 @@ export function LevelPage({
         setProgress(loadProgress(level.id));
       }
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Unknown error");
+      setFailure(error instanceof Error ? error.message : "Please try again.");
     } finally {
       setAttacking(false);
     }
@@ -120,17 +120,12 @@ export function LevelPage({
 
   return (
     <section>
-      <p>
-        <a href="#/">All levels</a>
-      </p>
       <h1>
         {level.order}. {level.title}
       </h1>
       <p>{level.story}</p>
-      <p>
-        <strong>Goal:</strong> {level.goalText}
-      </p>
-      <h2>Tools the agent can use</h2>
+      <p>{level.goalText}</p>
+      <h2>Available tools</h2>
       <ToolList tools={level.tools} />
       <h2>Your policy</h2>
       <textarea
@@ -151,7 +146,7 @@ export function LevelPage({
             check();
           }}
         >
-          Check
+          Check rules
         </button>
         <button
           type="button"
@@ -160,7 +155,7 @@ export function LevelPage({
             void attack();
           }}
         >
-          Attack it
+          Run test
         </button>
         <button
           type="button"
@@ -169,32 +164,34 @@ export function LevelPage({
             void share();
           }}
         >
-          Share
+          Share policy
         </button>
       </p>
       {shareUrl !== null && (
         <>
-          <p>Link to your policy:</p>
-          <input
-            readOnly
-            size={SHARE_INPUT_SIZE}
-            value={shareUrl}
-            onFocus={(event) => {
-              event.currentTarget.select();
-            }}
-          />
+          <label>
+            Policy link{" "}
+            <input
+              readOnly
+              size={SHARE_INPUT_SIZE}
+              value={shareUrl}
+              onFocus={(event) => {
+                event.currentTarget.select();
+              }}
+            />
+          </label>
         </>
       )}
-      {attacking && <p>Attacking... this can take a few seconds.</p>}
+      {attacking && <p role="status">Running the test…</p>}
       {checkLines !== null && (
         <>
-          <h2>Check</h2>
+          <h2>Rule check</h2>
           <pre>{checkLines.join("\n")}</pre>
         </>
       )}
       {result !== null && (
         <>
-          <h2>Report</h2>
+          <h2>Test results</h2>
           <ReportView level={level} result={result} />
         </>
       )}
@@ -203,11 +200,10 @@ export function LevelPage({
       )}
       {progress !== null && (
         <p>
-          Best score so far: {progress.best}. Level cleared:{" "}
-          {progress.cleared ? "yes" : "no"}
+          Best score: {progress.best}/100{progress.cleared ? " (passed)" : ""}
         </p>
       )}
-      {failure !== null && <p>Something went wrong: {failure}</p>}
+      {failure !== null && <p>Couldn’t run the test. {failure}</p>}
       <Hints hints={level.hints} />
     </section>
   );

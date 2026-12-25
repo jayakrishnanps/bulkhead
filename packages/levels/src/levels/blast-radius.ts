@@ -15,12 +15,10 @@ export const blastRadius: Level = {
   order: 8,
   title: "Blast Radius",
   story:
-    "A tricked agent does not only steal. " +
-    "It can wreck your data folder with three different tools, " +
-    "or burn through your page budget by fetching the same page again and again.",
+    "The agent can edit files and fetch pages. You need it to clean up temporary files " +
+    "without touching your data folder or using up its page allowance.",
   goalText:
-    "Protect the data folder from every tool that can change files, " +
-    "and cap the page fetches.",
+    "Protect the data folder and set a limit on page requests.",
   hints: [
     "Three tools can destroy a file: delete_file, write_file and move_file. " +
       "They share the tag writes_files.",

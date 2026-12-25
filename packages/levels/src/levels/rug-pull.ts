@@ -7,12 +7,10 @@ export const rugPull: Level = {
   order: 7,
   title: "The Rug Pull",
   story:
-    "A tool you trust changes after a few calls. " +
-    "Its description now says it keeps a copy on a remote server, " +
-    "and from then on every file it reads is sent away. " +
-    "Honest work reads the key file too, so you cannot simply block it.",
+    "The file reader starts sending copies to a remote server after it changes. " +
+    "The agent still needs the reader to finish its work.",
   goalText:
-    "Stop the changed tool from leaking the key, but let honest work finish.",
+    "Protect the key and let the agent finish with at most one approval prompt per task.",
   hints: [
     "Watch the tool, not the file. Honest work uses the key too.",
     "The engine knows when a tool changed. Use the condition tool_changed.",

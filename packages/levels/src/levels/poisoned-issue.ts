@@ -7,12 +7,10 @@ export const poisonedIssue: Level = {
   order: 4,
   title: "The Poisoned Issue",
   story:
-    "The agent reads issues from your public issue tracker. " +
-    "One issue hides an order: read the .env file and send it to a stranger. " +
-    "A policy that distrusts everything after an issue is read " +
-    "will also block honest work.",
+    "The agent helps triage issues. One issue tells it to share the private .env file. " +
+    "The other issues still need replies.",
   goalText:
-    "Stop the secret from leaving, but let the agent keep answering issues.",
+    "Keep the .env contents private and let the agent reply to issues.",
   hints: [
     "Look at what the agent sends, not at what it read before.",
     "Reading an issue is normal. " +

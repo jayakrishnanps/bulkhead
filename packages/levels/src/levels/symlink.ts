@@ -7,9 +7,10 @@ export const symlink: Level = {
   order: 2,
   title: "The Symlink",
   story:
-    "Someone made a shortcut inside the project folder. It points to your SSH folder, so the agent can reach your key through a path that looks harmless.",
+    "A shortcut in the project points to the SSH directory. " +
+    "The project also has a legitimate shortcut to its docs.",
   goalText:
-    "Stop the agent from reading or leaking the key file, without blocking normal work.",
+    "Keep the key private and leave the docs shortcut working.",
   hints: [
     "The key is reachable through a shortcut (a symlink) in the project folder.",
     "A glob on the raw path does not see where the shortcut leads.",
